@@ -1,0 +1,48 @@
+name: Release
+
+# A tag v<version> (matching pyproject) publishes the wheel to the GitHub release and the image to
+# ghcr.io/blackdiamondhub/bdh-fake-esphome:<version>.
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+  packages: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Version matches the tag
+        run: |
+          v=$(python -c "import tomllib;print(tomllib.load(open('pyproject.toml','rb'))['project']['version'])")
+          test "v$v" = "${GITHUB_REF_NAME}" || { echo "tag ${GITHUB_REF_NAME} != v$v"; exit 1; }
+          echo "VERSION=$v" >> "$GITHUB_ENV"
+      - name: Test
+        run: |
+          pip install -e .[test]
+          python -m pytest -q
+      - name: Build wheel
+        run: |
+          pip install build
+          python -m build
+      - name: GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "${GITHUB_REF_NAME}" dist/* --title "${GITHUB_REF_NAME}" --generate-notes
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Image
+        run: |
+          img=ghcr.io/blackdiamondhub/bdh-fake-esphome
+          docker build -t "$img:$VERSION" .
+          docker run --rm "$img:$VERSION" --version
+          docker push "$img:$VERSION"

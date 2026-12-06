@@ -8,23 +8,56 @@ heat pump water heater (milestone M3, "Control for Rheem").
 
 ## Status
 
-Skeleton. The server, the `econet_hpwh` profile, the control side channel, the wheel and the
-GHCR image land in the first feature PR.
+0.1.0: the server, the `econet_hpwh` profile, the control side channel, the wheel and the image.
 
-## Planned shape
+## What it does
 
-- **Server:** plaintext native-API framing, using the protobuf messages from
-  `aioesphomeapi.api_pb2` at the hub's pinned `aioesphomeapi` version. It handles Hello, Authentication (`Connect`),
-  DeviceInfo, ListEntities, SubscribeStates, Ping, Disconnect, and the Climate, Select, Button and
-  Switch commands.
-- **Profiles:** device info, entities, presets, ranges and options captured from a real board's
-  read-only `list_entities_services`. A command changes state after a configurable latency and then
-  pushes it, as the board does.
-- **Control side channel** (HTTP, test-only, token): `panel_set` (an external change), `latency`,
-  `drop_next`, `disconnect`, `stall`, `mcu_offline`, and `GET /commands`, a log of every command
-  message received. Tests assert on that log, including that it is empty.
-- **Deliverables:** a wheel (GitHub release) for in-process use in tests, and
-  `ghcr.io/blackdiamondhub/bdh-fake-esphome:<version>` for stack-e2e and the builder.mi rehearsal.
+- **Server:** plaintext native-API framing with the protobuf messages of the installed
+  `aioesphomeapi` (CI runs the hub's pin and the latest release). It answers Hello, Authentication
+  (only a wrong legacy password is answered, then the link closes), DeviceInfo, ListEntities
+  (entities and user services), SubscribeStates, Ping and Disconnect. Climate and Select commands
+  change state; Switch, Button and user-service calls are logged and never applied.
+- **Profile `econet_hpwh`:** device info, entities, services and initial states from a read-only
+  dump of an esphome-econet v3.0.2 board on a Rheem ProTerra 80 gal (MAC and serial replaced,
+  alarm text cleared). Behaviour (`behaviours.py`):
+  - the setpoint is stored in whole °F (`round`, or `trunc` to test the other way), clamped to
+    110–140 °F, and reported back in °C (49 °C -> 120 °F -> 48.89 °C);
+  - Off is mode AUTO + custom preset `Off`; mode OFF selects `Off`, mode AUTO restores the last
+    preset;
+  - the `mode` text sensor follows the preset (`Off: Disabled` as on the real board; other preset
+    texts weren't observed, so they read as the preset name);
+  - a command applies after `latency` seconds (default 2) and is then pushed, as the board relays
+    to its MCU.
+- **Command log:** every command message, with session, fields and outcome (`pending`, `applied`,
+  `dropped`, `offline`, `ignored`). Tests assert on it, including that it's empty.
+- **Faults:** `drop_next`, `disconnect`, `disconnect_after_receive` (applied or not), `stall`
+  (nothing is answered, pings included), `mcu_offline`, tank `drift`, and `panel_set` (an
+  external change; not a command).
+
+## Use
+
+In-process (async):
+
+```python
+from bdh_fake_esphome import FakeDevice, FakeServer, load_profile
+
+device = FakeDevice(load_profile("econet_hpwh"), latency=0.05)
+async with FakeServer(device) as server:          # 127.0.0.1, a free port
+    ...  # connect to server.port; device.commands is the write log
+```
+
+From synchronous tests (Django): `with ThreadedFakeServer(device) as srv:` and `srv.call(fn, ...)`
+to run device operations on the server's loop; `srv.commands()` returns the log.
+
+As a process or container:
+
+```
+FAKE_ESPHOME_TOKEN=... python -m bdh_fake_esphome --port 6053 --control-port 6080 --latency 2
+docker run -e FAKE_ESPHOME_TOKEN=... -p 127.0.0.1:6053:6053 ghcr.io/blackdiamondhub/bdh-fake-esphome:0.1.0
+```
+
+The control channel (HTTP + `Authorization: Bearer <token>`) binds to loopback unless
+`--allow-remote-control` is given. Routes are listed in `bdh_fake_esphome/control.py`.
 
 ## Safety
 

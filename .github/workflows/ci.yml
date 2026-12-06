@@ -32,3 +32,18 @@ jobs:
           pip show aioesphomeapi | head -2
       - name: Test
         run: python -m pytest -q
+
+  image:
+    name: image
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build and smoke the image
+        run: |
+          docker build -t fake:ci .
+          docker run --rm fake:ci --version
+          docker run -d --name fake -e FAKE_ESPHOME_TOKEN=ci-only -p 127.0.0.1:16053:6053 fake:ci --latency 0
+          for i in $(seq 1 30); do nc -z 127.0.0.1 16053 && break; sleep 1; done
+          nc -z 127.0.0.1 16053
+          docker exec fake python -c "import urllib.request as u; r=u.Request('http://127.0.0.1:6080/health', headers={'Authorization':'Bearer ci-only'}); print(u.urlopen(r).read().decode())"
+          docker rm -f fake
