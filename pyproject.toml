@@ -1,0 +1,24 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "bdh-fake-esphome"
+version = "0.0.1.dev0"
+description = "Black Diamond Hub test fixture: a fake ESPHome native-API device (first profile: esphome-econet Rheem water heater)"
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.12"
+dependencies = [
+    # The hub's pin (BlackDiamondHub requirements.txt). CI also runs against the latest release.
+    "aioesphomeapi==44.19.0",
+]
+
+[project.optional-dependencies]
+test = ["pytest>=8"]
+
+[project.urls]
+Source = "https://github.com/blackdiamondhub/bdh-fake-esphome"
+
+[tool.setuptools.packages.find]
+include = ["bdh_fake_esphome", "bdh_fake_esphome.*"]
