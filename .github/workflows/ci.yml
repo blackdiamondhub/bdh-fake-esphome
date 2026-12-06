@@ -43,7 +43,13 @@ jobs:
           docker build -t fake:ci .
           docker run --rm fake:ci --version
           docker run -d --name fake -e FAKE_ESPHOME_TOKEN=ci-only -p 127.0.0.1:16053:6053 fake:ci --latency 0
-          for i in $(seq 1 30); do nc -z 127.0.0.1 16053 && break; sleep 1; done
-          nc -z 127.0.0.1 16053
-          docker exec fake python -c "import urllib.request as u; r=u.Request('http://127.0.0.1:6080/health', headers={'Authorization':'Bearer ci-only'}); print(u.urlopen(r).read().decode())"
+          # docker-proxy accepts on the host port before the app listens, so probe from inside.
+          probe='import socket,urllib.request as u; socket.create_connection(("127.0.0.1",6053),1).close(); r=u.Request("http://127.0.0.1:6080/health", headers={"Authorization":"Bearer ci-only"}); print(u.urlopen(r,timeout=2).read().decode())'
+          ok=0
+          for i in $(seq 1 30); do
+            if docker exec fake python -c "$probe"; then ok=1; break; fi
+            sleep 1
+          done
+          docker logs fake
           docker rm -f fake
+          test "$ok" = 1
