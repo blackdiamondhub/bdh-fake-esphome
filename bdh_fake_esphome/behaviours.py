@@ -4,9 +4,13 @@
 - The setpoint is stored by the heater in whole °F. A °C target is converted to °F, rounded
   (``round``, or ``trunc`` to test the other way), clamped to the climate's visual range, stored,
   and reported back in °C (49 °C -> 120 °F -> 48.89 °C).
-- Off is mode AUTO with the custom preset ``Off``; the climate's mode never reports OFF.
-  Setting mode OFF selects preset ``Off``; setting mode AUTO while Off restores the last
-  non-Off preset.
+- Off is mode AUTO with the custom preset ``Off``; the climate's mode never reports OFF. These
+  states are what a real board reports. The only command path conformance uses is the custom
+  preset (``custom_preset=...``), the one the connector sends.
+- Raw ``mode`` commands: the capture shows which states the board reports, not which transitions
+  it makes when told mode OFF or AUTO. By default the fake logs them and ignores them (outcome
+  ``ignored``). ``sim_mode_transitions=True`` (simulator-only, never seen on a real board) turns on
+  a guess: mode OFF selects preset ``Off``; mode AUTO while Off restores the last non-Off preset.
 - The ``mode`` text sensor follows the preset. ``Off`` reads ``Off: Disabled`` (seen on a real
   board). The other presets' texts were not seen on a real board; they read as the preset name.
 - The action is OFF while the preset is Off, IDLE otherwise (assumed; the board isn't simulated
@@ -79,6 +83,9 @@ class EconetHpwh:
         preset = fields.get("custom_preset")
         mode = fields.get("mode")
         if mode is not None:
+            if not dev.sim_mode_transitions:
+                raise Rejected("raw mode commands are not modelled (simulator-only: "
+                               "sim_mode_transitions)")
             if mode not in ent.get("supported_modes", []):
                 raise Rejected(f"mode {mode!r} is not supported")
             if preset is None:

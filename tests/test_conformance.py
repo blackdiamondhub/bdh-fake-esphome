@@ -94,15 +94,20 @@ async def test_every_supported_preset(client, profile):
         await until(lambda p=preset: client.states["water_heater"].custom_preset == p)
 
 
-async def test_mode_off_and_auto(client):
+async def test_raw_mode_commands_are_logged_and_ignored(board, client):
+    """The capture proves the states the board reports, not what a raw mode command does, so by
+    default the fake ignores raw mode commands rather than invent a transition."""
+    device, _ = board
     key = client.key("water_heater")
     client.api.climate_command(key, custom_preset="Eco Mode")
     await until(lambda: client.states["water_heater"].custom_preset == "Eco Mode")
+    before = device.snapshot()
     client.api.climate_command(key, mode=ClimateMode.OFF)
-    await until(lambda: client.states["water_heater"].custom_preset == "Off")
-    assert client.states["water_heater"].mode == ClimateMode.AUTO
     client.api.climate_command(key, mode=ClimateMode.AUTO)
-    await until(lambda: client.states["water_heater"].custom_preset == "Eco Mode")
+    await until(lambda: len(device.commands) == 3 and device.commands[-1]["outcome"] != "pending")
+    assert [c["outcome"] for c in device.commands[1:]] == ["ignored", "ignored"]
+    assert "sim_mode_transitions" in device.commands[1]["note"]
+    assert device.snapshot() == before
 
 
 async def test_unknown_preset_is_ignored(board, client):

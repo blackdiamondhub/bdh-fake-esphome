@@ -61,12 +61,14 @@ class FakeDevice:
     """
 
     def __init__(self, profile: dict, *, latency: float = 2.0, rounding: str = "round",
-                 seed: int = 0):
+                 seed: int = 0, sim_mode_transitions: bool = False):
         if rounding not in ("round", "trunc"):
             raise ValueError("rounding must be 'round' or 'trunc'")
         self.profile = clone(profile)
         self.latency = float(latency)
         self.rounding = rounding
+        # Simulator-only behaviour that was never seen on a real board (see behaviours.py).
+        self.sim_mode_transitions = bool(sim_mode_transitions)
         self.entities = {e["object_id"]: e for e in self.profile["entities"]}
         self.by_key = {e["key"]: e for e in self.profile["entities"]}
         self.services = {s["key"]: s for s in self.profile.get("services", [])}
@@ -84,6 +86,10 @@ class FakeDevice:
         self.disconnect_after_receive: dict | None = None
         self.mcu_online = True
         self.stalled_until = 0.0
+        self._wake: asyncio.Event | None = None
+        # Delayed applies not yet run: seq -> (timer handle, apply function).
+        self._pending: dict[int, tuple[asyncio.TimerHandle, Callable[[], None]]] = {}
+        self.closed = False
         # Wiring to the server.
         self._listeners: set[Callable[[object], None]] = set()
         self._disconnectors: set[Callable[[], None]] = set()
@@ -123,8 +129,15 @@ class FakeDevice:
         return time.monotonic() < self.stalled_until
 
     async def wait_unstalled(self):
+        """Return once the stall ends (its deadline passes, or ``unstall()``)."""
         while self.stalled:
-            await asyncio.sleep(max(0.0, self.stalled_until - time.monotonic()))
+            if self._wake is None:
+                self._wake = asyncio.Event()
+            try:
+                await asyncio.wait_for(self._wake.wait(),
+                                       max(0.0, self.stalled_until - time.monotonic()))
+            except asyncio.TimeoutError:
+                pass
 
     # -- protos ---------------------------------------------------------------------------------
 
@@ -180,11 +193,10 @@ class FakeDevice:
             return [(ent["object_id"], {"state": fields["state"]})]
         raise Rejected(f"{kind} commands are logged and ignored")
 
-    def receive_command(self, session: int, msg) -> bool:
-        """Log and handle one command message. Returns True when the link must drop now."""
+    def log_command(self, session: int, msg) -> dict:
+        """Record a command the moment its bytes arrive (stalled or not). Outcome ``pending``."""
         kind, key, fields = command_fields(msg)
         if kind == "execute_service":
-            ent = None
             object_id = self.services.get(key, {}).get("name")
         else:
             ent = self.by_key.get(key)
@@ -194,7 +206,20 @@ class FakeDevice:
                  "key": key, "object_id": object_id, "fields": fields, "outcome": "pending",
                  "applied_at": None, "note": None}
         self.commands.append(entry)
+        return entry
 
+    def refuse_command(self, entry: dict, outcome: str, note: str):
+        entry["outcome"] = outcome
+        entry["note"] = note
+
+    def receive_command(self, session: int, msg) -> bool:
+        """Log and process one command now. Returns True when the link must drop now."""
+        return self.process_command(self.log_command(session, msg), msg)
+
+    def process_command(self, entry: dict, msg) -> bool:
+        """Handle a logged command. Returns True when the link must drop now."""
+        kind, key, fields = entry["kind"], entry["key"], entry["fields"]
+        ent = None if kind == "execute_service" else self.by_key.get(key)
         drop_link = False
         apply = True
         if self.disconnect_after_receive is not None:
@@ -223,7 +248,10 @@ class FakeDevice:
             entry["note"] = str(err)
             return drop_link
 
+        seq = entry["seq"]
+
         def apply_now():
+            self._pending.pop(seq, None)
             if not self.mcu_online:
                 entry["outcome"] = "offline"
                 return
@@ -234,8 +262,36 @@ class FakeDevice:
         if self.latency <= 0 or self._loop is None:
             apply_now()
         else:
-            self._loop.call_later(self.latency, apply_now)
+            self._pending[seq] = (self._loop.call_later(self.latency, apply_now), apply_now)
         return drop_link
+
+    def pending_applies(self) -> dict[int, float]:
+        """``{seq: seconds until it applies}`` for commands waiting out the latency."""
+        now = self._loop.time() if self._loop else 0.0
+        return {seq: handle.when() - now for seq, (handle, _) in self._pending.items()}
+
+    def release_pending(self) -> int:
+        """Apply every command still waiting out the latency now (a test barrier)."""
+        items = list(self._pending.values())
+        for handle, fn in items:
+            handle.cancel()
+            fn()
+        return len(items)
+
+    async def close(self):
+        """Cancel delayed applies and the drift task; nothing changes state afterwards."""
+        self.closed = True
+        for handle, _ in self._pending.values():
+            handle.cancel()
+        self._pending.clear()
+        for entry in self.commands:
+            if entry["outcome"] == "pending":
+                self.refuse_command(entry, "cancelled", "server stopped before apply")
+        task, self._drift_task = self._drift_task, None
+        if task is not None:
+            task.cancel()
+            await asyncio.gather(task, return_exceptions=True)
+        self.unstall()
 
     # -- side-channel operations ----------------------------------------------------------------
 
@@ -262,6 +318,13 @@ class FakeDevice:
     def stall(self, seconds: float):
         """Stop answering anything (pings included) for ``seconds``; messages queue."""
         self.stalled_until = time.monotonic() + float(seconds)
+
+    def unstall(self):
+        """End a stall now; queued messages are processed in order."""
+        self.stalled_until = 0.0
+        if self._wake is not None:
+            self._wake.set()
+            self._wake = None
 
     def disconnect_all(self):
         for fn in list(self._disconnectors):

@@ -122,14 +122,22 @@ def test_cli_keeps_control_on_loopback():
 
 
 def test_cli_never_prints_the_token():
+    import queue
+    import threading
+
     proc = subprocess.Popen([sys.executable, "-m", "bdh_fake_esphome", "--port", "0",
                              "--control-port", "0"],
                             env={**os.environ, "FAKE_ESPHOME_TOKEN": TOKEN},
                             stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+    lines: queue.Queue = queue.Queue()
+    reader = threading.Thread(target=lambda: [lines.put(x) for x in proc.stdout], daemon=True)
+    reader.start()
     try:
-        line = proc.stdout.readline()
+        line = lines.get(timeout=15)  # bounded: a hung start fails instead of blocking
     finally:
         proc.terminate()
-        out = line + proc.communicate(timeout=10)[0]
+        proc.wait(timeout=10)
+        reader.join(5)
+    out = line + "".join(lines.queue)
     assert "native API" in out
     assert TOKEN not in out

@@ -8,24 +8,16 @@ from __future__ import annotations
 
 import argparse
 import asyncio
-import ipaddress
 import logging
 import os
 import signal
 import sys
 
 from . import __version__
-from .control import ControlServer
+from .control import ControlServer, is_loopback
 from .device import FakeDevice
 from .profile import load_profile, profile_names
 from .server import FakeServer
-
-
-def _is_loopback(host: str) -> bool:
-    try:
-        return ipaddress.ip_address(host).is_loopback
-    except ValueError:
-        return host == "localhost"
 
 
 def parse(argv=None):
@@ -42,6 +34,9 @@ def parse(argv=None):
     p.add_argument("--token-env", default="FAKE_ESPHOME_TOKEN")
     p.add_argument("--latency", type=float, default=2.0)
     p.add_argument("--rounding", choices=("round", "trunc"), default="round")
+    p.add_argument("--sim-mode-transitions", action="store_true",
+                   help="simulator-only: raw climate mode OFF/AUTO change the preset (never seen "
+                        "on a real board; off by default)")
     p.add_argument("--drift", type=float, default=0.0, help="tank drift interval, s (0 = off)")
     p.add_argument("--version", action="version", version=__version__)
     return p.parse_args(argv)
@@ -51,11 +46,17 @@ async def run(args):
     token = os.environ.get(args.token_env, "")
     if not token:
         sys.exit(f"set {args.token_env} to the control token")
-    if not _is_loopback(args.control_host) and not args.allow_remote_control:
+    if not is_loopback(args.control_host) and not args.allow_remote_control:
         sys.exit("the control channel binds to loopback unless --allow-remote-control is given")
-    device = FakeDevice(load_profile(args.profile), latency=args.latency, rounding=args.rounding)
+    device = FakeDevice(load_profile(args.profile), latency=args.latency, rounding=args.rounding,
+                        sim_mode_transitions=args.sim_mode_transitions)
     api = await FakeServer(device, args.host, args.port, args.password).start()
-    control = await ControlServer(device, token, args.control_host, args.control_port, api).start()
+    try:
+        control = await ControlServer(device, token, args.control_host, args.control_port, api,
+                                      allow_remote=args.allow_remote_control).start()
+    except BaseException:
+        await api.stop()
+        raise
     device.start_drift(args.drift)
     logging.info("fake %s: native API %s:%s, control %s:%s", args.profile, args.host, api.port,
                  args.control_host, control.port)

@@ -27,7 +27,7 @@ jobs:
       - name: Install
         run: |
           python -m pip install --upgrade pip
-          pip install -e .[test]
+          pip install -e ".[test]"
           if [ "${{ matrix.client }}" = "latest" ]; then pip install --upgrade aioesphomeapi; fi
           pip show aioesphomeapi | head -2
       - name: Test
@@ -46,7 +46,7 @@ jobs:
           # docker-proxy accepts on the host port before the app listens, so probe from inside.
           probe='import socket,urllib.request as u; socket.create_connection(("127.0.0.1",6053),1).close(); r=u.Request("http://127.0.0.1:6080/health", headers={"Authorization":"Bearer ci-only"}); print(u.urlopen(r,timeout=2).read().decode())'
           ok=0
-          for i in $(seq 1 30); do
+          for _ in $(seq 1 30); do
             if docker exec fake python -c "$probe"; then ok=1; break; fi
             sleep 1
           done

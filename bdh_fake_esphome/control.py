@@ -20,6 +20,7 @@ from __future__ import annotations
 
 import asyncio
 import hmac
+import ipaddress
 import json
 
 from .device import FakeDevice
@@ -27,11 +28,24 @@ from .device import FakeDevice
 MAX_BODY = 64 * 1024
 
 
+def is_loopback(host: str) -> bool:
+    try:
+        return ipaddress.ip_address(host).is_loopback
+    except ValueError:
+        return host == "localhost"
+
+
 class ControlServer:
+    """The control channel. Binds to loopback only unless ``allow_remote=True`` (a private
+    container test network). An empty host (every interface) counts as remote."""
+
     def __init__(self, device: FakeDevice, token: str, host: str = "127.0.0.1", port: int = 0,
-                 api_server=None):
+                 api_server=None, *, allow_remote: bool = False):
         if not token:
             raise ValueError("the control channel needs a token")
+        if not is_loopback(host) and not allow_remote:
+            raise ValueError(f"the control channel binds to loopback unless allow_remote is set "
+                             f"(got {host!r})")
         self.device = device
         self.token = token
         self.host = host
@@ -78,13 +92,13 @@ class ControlServer:
                 break
             name, _, value = line.partition(":")
             headers[name.strip().lower()] = value.strip()
+        auth = headers.get("authorization", "")
+        if not hmac.compare_digest(auth.encode(), f"Bearer {self.token}".encode()):
+            return 401, {"ok": False, "error": "token required"}
         length = int(headers.get("content-length") or 0)
         if length > MAX_BODY:
             return 413, {"ok": False, "error": "body too large"}
         raw = await reader.readexactly(length) if length else b""
-        auth = headers.get("authorization", "")
-        if not hmac.compare_digest(auth.encode(), f"Bearer {self.token}".encode()):
-            return 401, {"ok": False, "error": "token required"}
         try:
             body = json.loads(raw) if raw else {}
         except ValueError:
