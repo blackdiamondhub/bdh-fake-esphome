@@ -1,0 +1,107 @@
+name: Release
+
+# A tag v<version> (matching pyproject) publishes the image to
+# ghcr.io/blackdiamondhub/bdh-fake-esphome:<version> and the wheel to the GitHub release.
+#
+# Safe to rerun: the image is built and pushed first (a rerun pushes the same tag again), then the
+# release is created, or its assets replaced if it already exists. The last step pulls the image
+# anonymously, the way stack-e2e does (no registry login); a first publish must have the package
+# made public (it then matches every other blackdiamondhub image) before that step passes, and a
+# rerun picks up from there.
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Existing tag to (re)release, e.g. v0.1.0
+        required: true
+
+permissions:
+  contents: write
+  packages: write
+
+concurrency:
+  group: release-${{ inputs.tag || github.ref_name }}
+  cancel-in-progress: false
+
+env:
+  IMAGE: ghcr.io/blackdiamondhub/bdh-fake-esphome
+  TAG: ${{ inputs.tag || github.ref_name }}
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.TAG }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Version matches the tag
+        run: |
+          v=$(python -c "import tomllib;print(tomllib.load(open('pyproject.toml','rb'))['project']['version'])")
+          test "v$v" = "$TAG" || { echo "tag $TAG != v$v"; exit 1; }
+          echo "VERSION=$v" >> "$GITHUB_ENV"
+      - name: Test
+        run: |
+          pip install -e ".[test]"
+          python -m pytest -q
+      - name: Build wheel
+        run: |
+          pip install build
+          python -m build
+      - name: Smoke the wheel outside the checkout
+        run: |
+          d="$RUNNER_TEMP/wheel-smoke"
+          python -m venv "$d/venv"
+          "$d/venv/bin/pip" install -q dist/*.whl
+          cd "$d"
+          "$d/venv/bin/python" - <<'PY'
+          import bdh_fake_esphome, os, sys
+          assert "site-packages" in bdh_fake_esphome.__file__, bdh_fake_esphome.__file__
+          assert bdh_fake_esphome.__version__ == os.environ["VERSION"]
+          assert "econet_hpwh" in bdh_fake_esphome.profile_names()
+          bdh_fake_esphome.load_profile("econet_hpwh")
+          print("wheel ok", bdh_fake_esphome.__file__)
+          PY
+          test "$("$d/venv/bin/bdh-fake-esphome" --version)" = "$VERSION"
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Build, smoke and push the image
+        run: |
+          docker build -t "$IMAGE:$VERSION" .
+          test "$(docker run --rm "$IMAGE:$VERSION" --version)" = "$VERSION"
+          docker run -d --name fake -e FAKE_ESPHOME_TOKEN=release-only "$IMAGE:$VERSION" --latency 0
+          probe='import socket,urllib.request as u; socket.create_connection(("127.0.0.1",6053),1).close(); r=u.Request("http://127.0.0.1:6080/health", headers={"Authorization":"Bearer release-only"}); print(u.urlopen(r,timeout=2).read().decode())'
+          ok=0
+          for _ in $(seq 1 30); do
+            if docker exec fake python -c "$probe"; then ok=1; break; fi
+            sleep 1
+          done
+          docker rm -f fake
+          test "$ok" = 1
+          docker push "$IMAGE:$VERSION"
+      - name: GitHub release (create, or replace the assets)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" dist/* --clobber
+          else
+            gh release create "$TAG" dist/* --title "$TAG" --generate-notes --verify-tag
+          fi
+      - name: The image pulls without a login (as stack-e2e pulls it)
+        run: |
+          export DOCKER_CONFIG="$RUNNER_TEMP/anon-docker"
+          mkdir -p "$DOCKER_CONFIG"
+          docker rmi "$IMAGE:$VERSION"
+          docker pull "$IMAGE:$VERSION" || {
+            echo "::error::anonymous pull of $IMAGE:$VERSION failed. Make the package public (org packages -> bdh-fake-esphome -> settings), then rerun this workflow."
+            exit 1
+          }
+          test "$(docker run --rm "$IMAGE:$VERSION" --version)" = "$VERSION"

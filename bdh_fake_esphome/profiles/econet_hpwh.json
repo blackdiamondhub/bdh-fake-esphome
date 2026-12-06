@@ -1,0 +1,1034 @@
+{
+ "_source": "Read-only dump of an esphome-econet v3.0.2 board on a Rheem ProTerra 80 gal HPWH (ESPHome 2025.7.4). MAC and serial replaced, alarm text cleared.",
+ "device_info": {
+  "api_encryption_supported": false,
+  "area": {
+   "area_id": 0,
+   "name": ""
+  },
+  "areas": [],
+  "bluetooth_mac_address": "",
+  "bluetooth_proxy_feature_flags": 0,
+  "compilation_time": "Jul 30 2025, 13:57:24",
+  "devices": [],
+  "esphome_version": "2025.7.4",
+  "friendly_name": "Water Heater",
+  "has_deep_sleep": false,
+  "legacy_bluetooth_proxy_version": 0,
+  "legacy_voice_assistant_version": 0,
+  "mac_address": "02:00:00:00:00:01",
+  "manufacturer": "Espressif",
+  "model": "esp32-s3-devkitc-1",
+  "name": "econet-hpwh",
+  "project_name": "esphome-econet.esphome-econet",
+  "project_version": "v3.0.2",
+  "serial_proxies": [],
+  "suggested_area": "",
+  "uses_password": false,
+  "voice_assistant_feature_flags": 0,
+  "webserver_port": 0,
+  "zwave_home_id": 0,
+  "zwave_proxy_feature_flags": 0
+ },
+ "entities": [
+  {
+   "device_class": "connectivity",
+   "device_id": 0,
+   "disabled_by_default": false,
+   "entity_category": "DIAGNOSTIC",
+   "icon": "",
+   "is_status_binary_sensor": false,
+   "key": 4224980259,
+   "name": "Microcontroller Connected",
+   "object_id": "microcontroller_connected",
+   "type": "BinarySensorInfo"
+  },
+  {
+   "device_class": "running",
+   "device_id": 0,
+   "disabled_by_default": false,
+   "entity_category": "NONE",
+   "icon": "",
+   "is_status_binary_sensor": false,
+   "key": 2312735470,
+   "name": "Compressor",
+   "object_id": "compressor",
+   "type": "BinarySensorInfo"
+  },
+  {
+   "accuracy_decimals": 0,
+   "device_class": "",
+   "device_id": 0,
+   "disabled_by_default": false,
+   "entity_category": "NONE",
+   "force_update": false,
+   "icon": "mdi:alert",
+   "key": 3074711675,
+   "legacy_last_reset_type": "NONE",
+   "name": "Active Alerts",
+   "object_id": "active_alerts",
+   "state_class": "MEASUREMENT",
+   "type": "SensorInfo",
+   "unit_of_measurement": ""
+  },
+  {
+   "accuracy_decimals": 0,
+   "device_class": "signal_strength",
+   "device_id": 0,
+   "disabled_by_default": false,
+   "entity_category": "DIAGNOSTIC",
+   "force_update": false,
+   "icon": "",
+   "key": 890054251,
+   "legacy_last_reset_type": "NONE",
+   "name": "WiFi Signal Strength",
+   "object_id": "wifi_signal_strength",
+   "state_class": "MEASUREMENT",
+   "type": "SensorInfo",
+   "unit_of_measurement": "dBm"
+  },
+  {
+   "accuracy_decimals": 1,
+   "device_class": "temperature",
+   "device_id": 0,
+   "disabled_by_default": false,
+   "entity_category": "DIAGNOSTIC",
+   "force_update": false,
+   "icon": "",
+   "key": 2590631132,
+   "legacy_last_reset_type": "NONE",
+   "name": "Lower Tank Temperature",
+   "object_id": "lower_tank_temperature",
+   "state_class": "MEASUREMENT",
+   "type": "SensorInfo",
+   "unit_of_measurement": "°F"
+  },
+  {
+   "accuracy_decimals": 1,
+   "device_class": "temperature",
+   "device_id": 0,
+   "disabled_by_default": false,
+   "entity_category": "DIAGNOSTIC",
+   "force_update": false,
+   "icon": "",
+   "key": 1931058057,
+   "legacy_last_reset_type": "NONE",
+   "name": "Upper Tank Temperature",
+   "object_id": "upper_tank_temperature",
+   "state_class": "MEASUREMENT",
+   "type": "SensorInfo",
+   "unit_of_measurement": "°F"
+  },
+  {
+   "accuracy_decimals": 1,
+   "device_class": "power",
+   "device_id": 0,
+   "disabled_by_default": false,
+   "entity_category": "NONE",
+   "force_update": false,
+   "icon": "",
+   "key": 2391494160,
+   "legacy_last_reset_type": "NONE",
+   "name": "Power",
+   "object_id": "power",
+   "state_class": "MEASUREMENT",
+   "type": "SensorInfo",
+   "unit_of_measurement": "W"
+  },
+  {
+   "accuracy_decimals": 6,
+   "device_class": "duration",
+   "device_id": 0,
+   "disabled_by_default": false,
+   "entity_category": "DIAGNOSTIC",
+   "force_update": false,
+   "icon": "",
+   "key": 339586315,
+   "legacy_last_reset_type": "NONE",
+   "name": "Lower Heating Element Runtime",
+   "object_id": "lower_heating_element_runtime",
+   "state_class": "TOTAL_INCREASING",
+   "type": "SensorInfo",
+   "unit_of_measurement": "h"
+  },
+  {
+   "accuracy_decimals": 6,
+   "device_class": "duration",
+   "device_id": 0,
+   "disabled_by_default": false,
+   "entity_category": "DIAGNOSTIC",
+   "force_update": false,
+   "icon": "",
+   "key": 1747820560,
+   "legacy_last_reset_type": "NONE",
+   "name": "Upper Heating Element Runtime",
+   "object_id": "upper_heating_element_runtime",
+   "state_class": "TOTAL_INCREASING",
+   "type": "SensorInfo",
+   "unit_of_measurement": "h"
+  },
+  {
+   "accuracy_decimals": 0,
+   "device_class": "moisture",
+   "device_id": 0,
+   "disabled_by_default": false,
+   "entity_category": "NONE",
+   "force_update": false,
+   "icon": "",
+   "key": 3964585590,
+   "legacy_last_reset_type": "NONE",
+   "name": "Hot Water",
+   "object_id": "hot_water",
+   "state_class": "MEASUREMENT",
+   "type": "SensorInfo",
+   "unit_of_measurement": "%"
+  },
+  {
+   "accuracy_decimals": 1,
+   "device_class": "temperature",
+   "device_id": 0,
+   "disabled_by_default": false,
+   "entity_category": "DIAGNOSTIC",
+   "force_update": false,
+   "icon": "",
+   "key": 2292937416,
+   "legacy_last_reset_type": "NONE",
+   "name": "Ambient Temperature",
+   "object_id": "ambient_temperature",
+   "state_class": "MEASUREMENT",
+   "type": "SensorInfo",
+   "unit_of_measurement": "°F"
+  },
+  {
+   "accuracy_decimals": 1,
+   "device_class": "temperature",
+   "device_id": 0,
+   "disabled_by_default": false,
+   "entity_category": "DIAGNOSTIC",
+   "force_update": false,
+   "icon": "",
+   "key": 1902783331,
+   "legacy_last_reset_type": "NONE",
+   "name": "Evaporator Temperature",
+   "object_id": "evaporator_temperature",
+   "state_class": "MEASUREMENT",
+   "type": "SensorInfo",
+   "unit_of_measurement": "°F"
+  },
+  {
+   "accuracy_decimals": 1,
+   "device_class": "temperature",
+   "device_id": 0,
+   "disabled_by_default": false,
+   "entity_category": "DIAGNOSTIC",
+   "force_update": false,
+   "icon": "",
+   "key": 1138281481,
+   "legacy_last_reset_type": "NONE",
+   "name": "Suction Temperature",
+   "object_id": "suction_temperature",
+   "state_class": "MEASUREMENT",
+   "type": "SensorInfo",
+   "unit_of_measurement": "°F"
+  },
+  {
+   "accuracy_decimals": 1,
+   "device_class": "temperature",
+   "device_id": 0,
+   "disabled_by_default": false,
+   "entity_category": "DIAGNOSTIC",
+   "force_update": false,
+   "icon": "",
+   "key": 335791828,
+   "legacy_last_reset_type": "NONE",
+   "name": "Discharge Temperature",
+   "object_id": "discharge_temperature",
+   "state_class": "MEASUREMENT",
+   "type": "SensorInfo",
+   "unit_of_measurement": "°F"
+  },
+  {
+   "accuracy_decimals": 6,
+   "device_class": "duration",
+   "device_id": 0,
+   "disabled_by_default": false,
+   "entity_category": "DIAGNOSTIC",
+   "force_update": false,
+   "icon": "",
+   "key": 723900091,
+   "legacy_last_reset_type": "NONE",
+   "name": "Compressor Runtime",
+   "object_id": "compressor_runtime",
+   "state_class": "TOTAL_INCREASING",
+   "type": "SensorInfo",
+   "unit_of_measurement": "h"
+  },
+  {
+   "accuracy_decimals": 6,
+   "device_class": "duration",
+   "device_id": 0,
+   "disabled_by_default": false,
+   "entity_category": "DIAGNOSTIC",
+   "force_update": false,
+   "icon": "",
+   "key": 944945106,
+   "legacy_last_reset_type": "NONE",
+   "name": "Fan Low Speed Runtime",
+   "object_id": "fan_low_speed_runtime",
+   "state_class": "TOTAL_INCREASING",
+   "type": "SensorInfo",
+   "unit_of_measurement": "h"
+  },
+  {
+   "accuracy_decimals": 6,
+   "device_class": "duration",
+   "device_id": 0,
+   "disabled_by_default": false,
+   "entity_category": "DIAGNOSTIC",
+   "force_update": false,
+   "icon": "",
+   "key": 1320318694,
+   "legacy_last_reset_type": "NONE",
+   "name": "Fan High Speed Runtime",
+   "object_id": "fan_high_speed_runtime",
+   "state_class": "TOTAL_INCREASING",
+   "type": "SensorInfo",
+   "unit_of_measurement": "h"
+  },
+  {
+   "accuracy_decimals": 3,
+   "device_class": "energy",
+   "device_id": 0,
+   "disabled_by_default": false,
+   "entity_category": "DIAGNOSTIC",
+   "force_update": false,
+   "icon": "",
+   "key": 1345584937,
+   "legacy_last_reset_type": "NONE",
+   "name": "Energy",
+   "object_id": "energy",
+   "state_class": "TOTAL_INCREASING",
+   "type": "SensorInfo",
+   "unit_of_measurement": "kWh"
+  },
+  {
+   "accuracy_decimals": 3,
+   "device_class": "current",
+   "device_id": 0,
+   "disabled_by_default": false,
+   "entity_category": "NONE",
+   "force_update": false,
+   "icon": "",
+   "key": 2398915796,
+   "legacy_last_reset_type": "NONE",
+   "name": "AC Current RMS",
+   "object_id": "ac_current_rms",
+   "state_class": "MEASUREMENT",
+   "type": "SensorInfo",
+   "unit_of_measurement": "A"
+  },
+  {
+   "accuracy_decimals": 1,
+   "device_class": "",
+   "device_id": 0,
+   "disabled_by_default": false,
+   "entity_category": "DIAGNOSTIC",
+   "force_update": false,
+   "icon": "",
+   "key": 2754976149,
+   "legacy_last_reset_type": "NONE",
+   "name": "Expansion Valve Current Position",
+   "object_id": "expansion_valve_current_position",
+   "state_class": "NONE",
+   "type": "SensorInfo",
+   "unit_of_measurement": "%"
+  },
+  {
+   "assumed_state": false,
+   "device_class": "",
+   "device_id": 0,
+   "disabled_by_default": false,
+   "entity_category": "CONFIG",
+   "icon": "mdi:alarm-note",
+   "key": 3464135121,
+   "name": "Beep On Alarm",
+   "object_id": "beep_on_alarm",
+   "type": "SwitchInfo"
+  },
+  {
+   "assumed_state": false,
+   "device_class": "",
+   "device_id": 0,
+   "disabled_by_default": false,
+   "entity_category": "CONFIG",
+   "icon": "mdi:gesture-tap-button",
+   "key": 4231048029,
+   "name": "Screen Adjustment Lock",
+   "object_id": "screen_adjustment_lock",
+   "type": "SwitchInfo"
+  },
+  {
+   "assumed_state": false,
+   "device_class": "",
+   "device_id": 0,
+   "disabled_by_default": false,
+   "entity_category": "CONFIG",
+   "icon": "mdi:temperature-celsius",
+   "key": 162635209,
+   "name": "Screen Unit in °C",
+   "object_id": "screen_unit_in__c",
+   "type": "SwitchInfo"
+  },
+  {
+   "device_class": "restart",
+   "device_id": 0,
+   "disabled_by_default": false,
+   "entity_category": "CONFIG",
+   "icon": "mdi:restart",
+   "key": 3140325771,
+   "name": "Restart ESP",
+   "object_id": "restart_esp",
+   "type": "ButtonInfo"
+  },
+  {
+   "device_class": "",
+   "device_id": 0,
+   "disabled_by_default": false,
+   "entity_category": "CONFIG",
+   "icon": "mdi:restart",
+   "key": 2712385199,
+   "name": "Restart Microcontroller",
+   "object_id": "restart_microcontroller",
+   "type": "ButtonInfo"
+  },
+  {
+   "device_class": "",
+   "device_id": 0,
+   "disabled_by_default": false,
+   "entity_category": "CONFIG",
+   "icon": "mdi:restart-alert",
+   "key": 2683751700,
+   "name": "Alarm Reset",
+   "object_id": "alarm_reset",
+   "type": "ButtonInfo"
+  },
+  {
+   "device_class": "",
+   "device_id": 0,
+   "disabled_by_default": false,
+   "entity_category": "CONFIG",
+   "icon": "mdi:restart-alert",
+   "key": 829380433,
+   "name": "Alarm History Reset",
+   "object_id": "alarm_history_reset",
+   "type": "ButtonInfo"
+  },
+  {
+   "device_class": "",
+   "device_id": 0,
+   "disabled_by_default": false,
+   "entity_category": "DIAGNOSTIC",
+   "icon": "mdi:alert",
+   "key": 658846944,
+   "name": "Alarm 1",
+   "object_id": "alarm_1",
+   "type": "TextSensorInfo"
+  },
+  {
+   "device_class": "",
+   "device_id": 0,
+   "disabled_by_default": false,
+   "entity_category": "DIAGNOSTIC",
+   "icon": "mdi:alert",
+   "key": 658846947,
+   "name": "Alarm 2",
+   "object_id": "alarm_2",
+   "type": "TextSensorInfo"
+  },
+  {
+   "device_class": "",
+   "device_id": 0,
+   "disabled_by_default": false,
+   "entity_category": "DIAGNOSTIC",
+   "icon": "mdi:alert",
+   "key": 658846946,
+   "name": "Alarm 3",
+   "object_id": "alarm_3",
+   "type": "TextSensorInfo"
+  },
+  {
+   "device_class": "",
+   "device_id": 0,
+   "disabled_by_default": false,
+   "entity_category": "DIAGNOSTIC",
+   "icon": "mdi:alert",
+   "key": 658846949,
+   "name": "Alarm 4",
+   "object_id": "alarm_4",
+   "type": "TextSensorInfo"
+  },
+  {
+   "device_class": "",
+   "device_id": 0,
+   "disabled_by_default": false,
+   "entity_category": "DIAGNOSTIC",
+   "icon": "mdi:alert",
+   "key": 3256065877,
+   "name": "Alarm History 1",
+   "object_id": "alarm_history_1",
+   "type": "TextSensorInfo"
+  },
+  {
+   "device_class": "",
+   "device_id": 0,
+   "disabled_by_default": false,
+   "entity_category": "DIAGNOSTIC",
+   "icon": "mdi:alert",
+   "key": 3256065878,
+   "name": "Alarm History 2",
+   "object_id": "alarm_history_2",
+   "type": "TextSensorInfo"
+  },
+  {
+   "device_class": "",
+   "device_id": 0,
+   "disabled_by_default": false,
+   "entity_category": "DIAGNOSTIC",
+   "icon": "mdi:information-box",
+   "key": 1355602881,
+   "name": "Software Version Number",
+   "object_id": "software_version_number",
+   "type": "TextSensorInfo"
+  },
+  {
+   "device_class": "",
+   "device_id": 0,
+   "disabled_by_default": false,
+   "entity_category": "NONE",
+   "icon": "mdi:heating-coil",
+   "key": 2890554534,
+   "name": "Heating Element State",
+   "object_id": "heating_element_state",
+   "type": "TextSensorInfo"
+  },
+  {
+   "device_class": "",
+   "device_id": 0,
+   "disabled_by_default": false,
+   "entity_category": "DIAGNOSTIC",
+   "icon": "mdi:water-boiler",
+   "key": 3313201736,
+   "name": "Mode",
+   "object_id": "mode",
+   "type": "TextSensorInfo"
+  },
+  {
+   "device_class": "",
+   "device_id": 0,
+   "disabled_by_default": false,
+   "entity_category": "DIAGNOSTIC",
+   "icon": "mdi:information-box",
+   "key": 523973644,
+   "name": "Model Number",
+   "object_id": "model_number",
+   "type": "TextSensorInfo"
+  },
+  {
+   "device_class": "",
+   "device_id": 0,
+   "disabled_by_default": false,
+   "entity_category": "DIAGNOSTIC",
+   "icon": "mdi:information-box",
+   "key": 412222983,
+   "name": "Serial Number",
+   "object_id": "serial_number",
+   "type": "TextSensorInfo"
+  },
+  {
+   "device_class": "",
+   "device_id": 0,
+   "disabled_by_default": false,
+   "entity_category": "NONE",
+   "icon": "mdi:fan",
+   "key": 504935656,
+   "name": "Fan Speed",
+   "object_id": "fan_speed",
+   "type": "TextSensorInfo"
+  },
+  {
+   "device_class": "",
+   "device_id": 0,
+   "disabled_by_default": false,
+   "entity_category": "DIAGNOSTIC",
+   "icon": "mdi:information-box",
+   "key": 639044754,
+   "name": "Unit Type",
+   "object_id": "unit_type",
+   "type": "TextSensorInfo"
+  },
+  {
+   "device_id": 0,
+   "disabled_by_default": false,
+   "entity_category": "NONE",
+   "feature_flags": 0,
+   "icon": "",
+   "key": 428570838,
+   "legacy_supports_away": false,
+   "name": "",
+   "object_id": "water_heater",
+   "supported_custom_fan_modes": [],
+   "supported_custom_presets": [
+    "Eco Mode",
+    "Electric",
+    "Heat Pump",
+    "High Demand",
+    "Off"
+   ],
+   "supported_fan_modes": [],
+   "supported_modes": [
+    "OFF",
+    "AUTO"
+   ],
+   "supported_presets": [],
+   "supported_swing_modes": [],
+   "supports_action": false,
+   "supports_current_humidity": false,
+   "supports_current_temperature": true,
+   "supports_target_humidity": false,
+   "supports_two_point_target_temperature": false,
+   "temperature_unit": "CELSIUS",
+   "type": "ClimateInfo",
+   "visual_current_temperature_step": 0.1,
+   "visual_max_humidity": 99.0,
+   "visual_max_temperature": 60.0,
+   "visual_min_humidity": 30.0,
+   "visual_min_temperature": 43.33333,
+   "visual_target_temperature_step": 1.0
+  },
+  {
+   "device_id": 0,
+   "disabled_by_default": false,
+   "entity_category": "NONE",
+   "icon": "mdi:bag-suitcase",
+   "key": 2331543652,
+   "name": "Vacation",
+   "object_id": "vacation",
+   "options": [
+    "Off",
+    "Permanent"
+   ],
+   "type": "SelectInfo"
+  }
+ ],
+ "services": [
+  {
+   "args": [
+    {
+     "name": "datapoint_id",
+     "type": "STRING"
+    }
+   ],
+   "key": 2579596241,
+   "name": "read",
+   "supports_response": "NONE"
+  },
+  {
+   "args": [
+    {
+     "name": "datapoint_id",
+     "type": "STRING"
+    },
+    {
+     "name": "address",
+     "type": "INT"
+    }
+   ],
+   "key": 3321294461,
+   "name": "read_from_address",
+   "supports_response": "NONE"
+  },
+  {
+   "args": [
+    {
+     "name": "datapoint_id",
+     "type": "STRING"
+    },
+    {
+     "name": "value",
+     "type": "INT"
+    }
+   ],
+   "key": 2745769018,
+   "name": "write_enum",
+   "supports_response": "NONE"
+  },
+  {
+   "args": [
+    {
+     "name": "datapoint_id",
+     "type": "STRING"
+    },
+    {
+     "name": "value",
+     "type": "INT"
+    },
+    {
+     "name": "address",
+     "type": "INT"
+    }
+   ],
+   "key": 4041533376,
+   "name": "write_enum_from_address",
+   "supports_response": "NONE"
+  },
+  {
+   "args": [
+    {
+     "name": "datapoint_id",
+     "type": "STRING"
+    },
+    {
+     "name": "value",
+     "type": "FLOAT"
+    }
+   ],
+   "key": 2031930161,
+   "name": "write_float",
+   "supports_response": "NONE"
+  },
+  {
+   "args": [
+    {
+     "name": "datapoint_id",
+     "type": "STRING"
+    },
+    {
+     "name": "value",
+     "type": "FLOAT"
+    },
+    {
+     "name": "address",
+     "type": "INT"
+    }
+   ],
+   "key": 2477631453,
+   "name": "write_float_from_address",
+   "supports_response": "NONE"
+  }
+ ],
+ "states": [
+  {
+   "device_id": 0,
+   "key": 4224980259,
+   "missing_state": false,
+   "object_id": "microcontroller_connected",
+   "state": true,
+   "type": "BinarySensorState"
+  },
+  {
+   "device_id": 0,
+   "key": 2312735470,
+   "missing_state": false,
+   "object_id": "compressor",
+   "state": false,
+   "type": "BinarySensorState"
+  },
+  {
+   "device_id": 0,
+   "key": 3074711675,
+   "missing_state": false,
+   "object_id": "active_alerts",
+   "state": 1.0,
+   "type": "SensorState"
+  },
+  {
+   "device_id": 0,
+   "key": 890054251,
+   "missing_state": false,
+   "object_id": "wifi_signal_strength",
+   "state": -32.0,
+   "type": "SensorState"
+  },
+  {
+   "device_id": 0,
+   "key": 2590631132,
+   "missing_state": false,
+   "object_id": "lower_tank_temperature",
+   "state": 76.60244750976562,
+   "type": "SensorState"
+  },
+  {
+   "device_id": 0,
+   "key": 1931058057,
+   "missing_state": false,
+   "object_id": "upper_tank_temperature",
+   "state": 84.22306060791016,
+   "type": "SensorState"
+  },
+  {
+   "device_id": 0,
+   "key": 2391494160,
+   "missing_state": false,
+   "object_id": "power",
+   "state": 83.62812805175781,
+   "type": "SensorState"
+  },
+  {
+   "device_id": 0,
+   "key": 339586315,
+   "missing_state": false,
+   "object_id": "lower_heating_element_runtime",
+   "state": 0.0027777778450399637,
+   "type": "SensorState"
+  },
+  {
+   "device_id": 0,
+   "key": 1747820560,
+   "missing_state": false,
+   "object_id": "upper_heating_element_runtime",
+   "state": 39.57846450805664,
+   "type": "SensorState"
+  },
+  {
+   "device_id": 0,
+   "key": 3964585590,
+   "missing_state": false,
+   "object_id": "hot_water",
+   "state": 20.0,
+   "type": "SensorState"
+  },
+  {
+   "device_id": 0,
+   "key": 2292937416,
+   "missing_state": false,
+   "object_id": "ambient_temperature",
+   "state": 68.7513427734375,
+   "type": "SensorState"
+  },
+  {
+   "device_id": 0,
+   "key": 1902783331,
+   "missing_state": false,
+   "object_id": "evaporator_temperature",
+   "state": 67.95143127441406,
+   "type": "SensorState"
+  },
+  {
+   "device_id": 0,
+   "key": 1138281481,
+   "missing_state": false,
+   "object_id": "suction_temperature",
+   "state": 67.8337631225586,
+   "type": "SensorState"
+  },
+  {
+   "device_id": 0,
+   "key": 335791828,
+   "missing_state": false,
+   "object_id": "discharge_temperature",
+   "state": 69.44562530517578,
+   "type": "SensorState"
+  },
+  {
+   "device_id": 0,
+   "key": 723900091,
+   "missing_state": false,
+   "object_id": "compressor_runtime",
+   "state": 1487.0933837890625,
+   "type": "SensorState"
+  },
+  {
+   "device_id": 0,
+   "key": 944945106,
+   "missing_state": false,
+   "object_id": "fan_low_speed_runtime",
+   "state": 1443.6002197265625,
+   "type": "SensorState"
+  },
+  {
+   "device_id": 0,
+   "key": 1320318694,
+   "missing_state": false,
+   "object_id": "fan_high_speed_runtime",
+   "state": 43.004512786865234,
+   "type": "SensorState"
+  },
+  {
+   "device_id": 0,
+   "key": 1345584937,
+   "missing_state": false,
+   "object_id": "energy",
+   "state": 2170.609619140625,
+   "type": "SensorState"
+  },
+  {
+   "device_id": 0,
+   "key": 2398915796,
+   "missing_state": false,
+   "object_id": "ac_current_rms",
+   "state": 0.34351393580436707,
+   "type": "SensorState"
+  },
+  {
+   "device_id": 0,
+   "key": 2754976149,
+   "missing_state": false,
+   "object_id": "expansion_valve_current_position",
+   "state": 100.0,
+   "type": "SensorState"
+  },
+  {
+   "device_id": 0,
+   "key": 3464135121,
+   "object_id": "beep_on_alarm",
+   "state": false,
+   "type": "SwitchState"
+  },
+  {
+   "device_id": 0,
+   "key": 4231048029,
+   "object_id": "screen_adjustment_lock",
+   "state": false,
+   "type": "SwitchState"
+  },
+  {
+   "device_id": 0,
+   "key": 162635209,
+   "object_id": "screen_unit_in__c",
+   "state": true,
+   "type": "SwitchState"
+  },
+  {
+   "device_id": 0,
+   "key": 658846944,
+   "missing_state": false,
+   "object_id": "alarm_1",
+   "state": "",
+   "type": "TextSensorState"
+  },
+  {
+   "device_id": 0,
+   "key": 658846947,
+   "missing_state": false,
+   "object_id": "alarm_2",
+   "state": "",
+   "type": "TextSensorState"
+  },
+  {
+   "device_id": 0,
+   "key": 658846946,
+   "missing_state": false,
+   "object_id": "alarm_3",
+   "state": "",
+   "type": "TextSensorState"
+  },
+  {
+   "device_id": 0,
+   "key": 658846949,
+   "missing_state": false,
+   "object_id": "alarm_4",
+   "state": "",
+   "type": "TextSensorState"
+  },
+  {
+   "device_id": 0,
+   "key": 3256065877,
+   "missing_state": false,
+   "object_id": "alarm_history_1",
+   "state": "",
+   "type": "TextSensorState"
+  },
+  {
+   "device_id": 0,
+   "key": 3256065878,
+   "missing_state": false,
+   "object_id": "alarm_history_2",
+   "state": "",
+   "type": "TextSensorState"
+  },
+  {
+   "device_id": 0,
+   "key": 1355602881,
+   "missing_state": false,
+   "object_id": "software_version_number",
+   "state": "WH-HPW5-H6-01-04",
+   "type": "TextSensorState"
+  },
+  {
+   "device_id": 0,
+   "key": 2890554534,
+   "missing_state": false,
+   "object_id": "heating_element_state",
+   "state": "Off",
+   "type": "TextSensorState"
+  },
+  {
+   "device_id": 0,
+   "key": 3313201736,
+   "missing_state": false,
+   "object_id": "mode",
+   "state": "Off: Disabled",
+   "type": "TextSensorState"
+  },
+  {
+   "device_id": 0,
+   "key": 523973644,
+   "missing_state": false,
+   "object_id": "model_number",
+   "state": "CPROPH80 T2 RH375-SO",
+   "type": "TextSensorState"
+  },
+  {
+   "device_id": 0,
+   "key": 412222983,
+   "missing_state": false,
+   "object_id": "serial_number",
+   "state": "FAKE0000000",
+   "type": "TextSensorState"
+  },
+  {
+   "device_id": 0,
+   "key": 504935656,
+   "missing_state": false,
+   "object_id": "fan_speed",
+   "state": "Off",
+   "type": "TextSensorState"
+  },
+  {
+   "device_id": 0,
+   "key": 639044754,
+   "missing_state": false,
+   "object_id": "unit_type",
+   "state": "80 Gallon",
+   "type": "TextSensorState"
+  },
+  {
+   "action": "OFF",
+   "current_humidity": 0.0,
+   "current_temperature": 29.01281,
+   "custom_fan_mode": "",
+   "custom_preset": "Off",
+   "device_id": 0,
+   "fan_mode": "ON",
+   "key": 428570838,
+   "mode": "AUTO",
+   "object_id": "water_heater",
+   "preset": "NONE",
+   "swing_mode": "OFF",
+   "target_humidity": 0.0,
+   "target_temperature": 55.0,
+   "target_temperature_high": 0.0,
+   "target_temperature_low": 0.0,
+   "type": "ClimateState",
+   "unused_legacy_away": false
+  },
+  {
+   "device_id": 0,
+   "key": 2331543652,
+   "missing_state": false,
+   "object_id": "vacation",
+   "state": "Off",
+   "type": "SelectState"
+  }
+ ]
+}
